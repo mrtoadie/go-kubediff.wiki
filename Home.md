@@ -21,14 +21,20 @@ kubediff snapshot        # take a baseline
 # ... change something ...
 kubediff snapshot        # take another
 kubediff diff            # see what changed
+kubediff diff -html      # same diff as a standalone HTML report
 ```
 
-Every snapshot produces two files in the current directory:
+Snapshots and reports are stored per cluster context:
 
 ```
-snap-minikube-20261130-221500.json   # normalized data, diff material
-snap-minikube-20261130-221500.md     # human-readable inventory report
+~/kubetools/kubediff/
+└── minikube/
+    ├── snap-minikube-20261130-221500.json
+    ├── snap-minikube-20261130-221500.md
+    └── report-minikube-20261201-090012.html
 ```
+
+Override the root with `$KUBEDIFF_HOME`.
 
 ## More
 

@@ -7,15 +7,23 @@ kubediff timeline [flags]        object counts across your snapshots
 kubediff -version                print version
 ```
 
+## Storage
+
+Snapshots and HTML reports live in a per-context directory:
+
+```
+~/kubetools/kubediff/<context>/
+```
+
+Created on first write. `$KUBEDIFF_HOME` overrides the root (`KUBEDIFF_HOME=/tmp/kd kubediff snapshot`). The context name is sanitized for folder names (colons, slashes and dots become dashes).
+
 ## snapshot
 
-| Flag                               | Meaning                                  |
-| ---------------------------------- | ---------------------------------------- |
-| `-kinds deployments,services`      | kinds to capture; default: all supported |
-| `-exclude kube-system,kube-public` | namespaces to skip                       |
-| `-out file`                        | custom output path                       |
-
-The cluster context is part of the file name, so snapshots from different clusters can share one directory.
+| Flag                               | Meaning                                                    |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `-kinds deployments,services`      | kinds to capture; default: all supported                   |
+| `-exclude kube-system,kube-public` | namespaces to skip                                         |
+| `-out file`                        | custom output path (default: inside the context directory) |
 
 ```bash
 kubediff snapshot
@@ -23,21 +31,28 @@ kubediff snapshot -kinds deployments,services
 kubediff snapshot -exclude kube-system,kube-public,kube-node-lease
 ```
 
+With `-out`, the Markdown file sits next to the JSON file.
+
 ## diff
 
-No arguments: compares the two newest snapshots of the **same cluster context**. Two files: compares `old` against `new`.
+No arguments: compares the two newest snapshots of the selected context (default: the context with the newest snapshot). Two files: compares `old` against `new`.
 
-| Flag                            | Meaning                                |
-| ------------------------------- | -------------------------------------- |
-| `-md`                           | render as Markdown instead of terminal |
-| `-kind deployments,services`    | restrict the diff to these kinds       |
-| `-namespace monitoring,default` | restrict the diff to these namespaces  |
+| Flag                            | Meaning                                                             |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `-md`                           | render as Markdown on stdout                                        |
+| `-html`                         | write a standalone HTML report into the context dir, print its path |
+| `-context minikube`             | pick a stored context explicitly                                    |
+| `-kind deployments,services`    | restrict the diff to these kinds                                    |
+| `-namespace monitoring,default` | restrict the diff to these namespaces                               |
 
 ```bash
 kubediff diff
+kubediff diff -context minikube -md > report.md
+kubediff diff -html
 kubediff diff -namespace monitoring -kind deployments
-kubediff diff -md > report.md
 ```
+
+`diff -html` writes `~/kubetools/kubediff/<context>/report-<context>-<timestamp>.html` and prints the path — the report is self-contained (inline CSS, no JS, no external assets).
 
 Exits **non-zero when there are differences** — fits straight into cron or CI.
 
@@ -45,9 +60,10 @@ Exits **non-zero when there are differences** — fits straight into cron or CI.
 
 ## timeline
 
-| Flag       | Meaning                       |
-| ---------- | ----------------------------- |
-| `-last 10` | how many snapshots to include |
+| Flag                | Meaning                          |
+| ------------------- | -------------------------------- |
+| `-last 10`          | how many snapshots to include    |
+| `-context minikube` | pick a stored context explicitly |
 
 ```bash
 kubediff timeline -last 5
@@ -58,6 +74,7 @@ kubediff timeline -last 5
 ```bash
 kubediff snapshot -exclude kube-system   # via cron or systemd timer
 kubediff diff                            # in the morning: what happened overnight?
+kubediff diff -html                      # keep a report of it
 ```
 
 ## Supported kinds

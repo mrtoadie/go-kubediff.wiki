@@ -6,7 +6,7 @@ Objects are matched per kind by `namespace/name` (cluster-scoped by bare
 name): objects present on one side only are **added** / **removed**,
 objects present in both get a recursive field walk.
 
-```bash
+```
 \~ deployment/monitoring/grafana spec.replicas: 2 -> 3
 ```
 
@@ -26,7 +26,7 @@ diffs to **zero changes**:
   field, elements are matched by name and walked per element
   (`containers`, `initContainers`, `env`, `volumeMounts`, …):
 
-```bash
+```
 spec.template.spec.containers\[web].image: "nginx:1.25" -> "nginx:1.26"
 ```
 
@@ -41,11 +41,25 @@ object passes a namespace filter when its own name matches — so
 `kubediff diff -namespace test3` also reports the namespace itself being
 deleted.
 
-## Contexts
+## Contexts and storage
 
-With no arguments, `diff` auto-selects the two newest snapshots of the
-**same context**. Two explicit files from different contexts produce a
+Snapshots live per context in `~/kubetools/kubediff/<context>/`. With no
+arguments, `diff` reads the two newest snapshots of the selected context
+(default: the context with the newest snapshot; `-context <name>` picks
+one explicitly). Two explicit files from different contexts produce a
 warning at the top of the report.
+
+## Report formats
+
+| Flag    | Output                                      |
+| ------- | ------------------------------------------- |
+| (none)  | colored terminal output via tabwriter       |
+| `-md`   | Markdown on stdout (wikis, incident logs)   |
+| `-html` | self-contained HTML file in the context dir |
+
+The HTML report mirrors the terminal structure: one card per kind, green
+`+` / red `-` / blue `~` rows, and `<details>` blocks with dot-joined
+field changes. No JavaScript, no external resources.
 
 ## Exit code
 
