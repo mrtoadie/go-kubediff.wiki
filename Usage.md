@@ -17,6 +17,13 @@ Snapshots and HTML reports live in a per-context directory:
 
 Created on first write. `$KUBEDIFF_HOME` overrides the root (`KUBEDIFF_HOME=/tmp/kd kubediff snapshot`). The context name is sanitized for folder names (colons, slashes and dots become dashes).
 
+```
+snap-<context>-<timestamp>.json    normalized snapshot
+snap-<context>-<timestamp>.md      inventory report
+report-<context>-<timestamp>.html  diff report   (diff -html)
+timeline-<context>-<timestamp>.html count matrix (timeline -html)
+```
+
 ## snapshot
 
 | Flag                               | Meaning                                                    |
@@ -37,18 +44,19 @@ With `-out`, the Markdown file sits next to the JSON file.
 
 No arguments: compares the two newest snapshots of the selected context (default: the context with the newest snapshot). Two files: compares `old` against `new`.
 
-| Flag                            | Meaning                                                             |
-| ------------------------------- | ------------------------------------------------------------------- |
-| `-md`                           | render as Markdown on stdout                                        |
-| `-html`                         | write a standalone HTML report into the context dir, print its path |
-| `-context minikube`             | pick a stored context explicitly                                    |
-| `-kind deployments,services`    | restrict the diff to these kinds                                    |
-| `-namespace monitoring,default` | restrict the diff to these namespaces                               |
+| Flag                            | Meaning                                                                |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `-md`                           | render as Markdown on stdout                                           |
+| `-html`                         | write a standalone HTML report into the context dir, print its path    |
+| `-open`                         | open the HTML output in the browser (`$KUBEDIFF_OPEN=1` does the same) |
+| `-context minikube`             | pick a stored context explicitly                                       |
+| `-kind deployments,services`    | restrict the diff to these kinds                                       |
+| `-namespace monitoring,default` | restrict the diff to these namespaces                                  |
 
 ```bash
 kubediff diff
 kubediff diff -context minikube -md > report.md
-kubediff diff -html
+kubediff diff -html -open
 kubediff diff -namespace monitoring -kind deployments
 ```
 
@@ -60,13 +68,16 @@ Exits **non-zero when there are differences** — fits straight into cron or CI.
 
 ## timeline
 
-| Flag                | Meaning                          |
-| ------------------- | -------------------------------- |
-| `-last 10`          | how many snapshots to include    |
-| `-context minikube` | pick a stored context explicitly |
+| Flag                | Meaning                                                          |
+| ------------------- | ---------------------------------------------------------------- |
+| `-last 10`          | how many snapshots to include (fewer existing snapshots is fine) |
+| `-context minikube` | pick a stored context explicitly                                 |
+| `-html`             | write the matrix as a standalone HTML page into the context dir  |
+| `-open`             | open the HTML output in the browser                              |
 
 ```bash
 kubediff timeline -last 5
+kubediff timeline -html -open
 ```
 
 ## daily driver
@@ -75,6 +86,7 @@ kubediff timeline -last 5
 kubediff snapshot -exclude kube-system   # via cron or systemd timer
 kubediff diff                            # in the morning: what happened overnight?
 kubediff diff -html                      # keep a report of it
+kubediff timeline -html                  # how the object count moved
 ```
 
 ## Supported kinds

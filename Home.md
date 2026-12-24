@@ -22,6 +22,7 @@ kubediff snapshot        # take a baseline
 kubediff snapshot        # take another
 kubediff diff            # see what changed
 kubediff diff -html      # same diff as a standalone HTML report
+kubediff timeline -html  # object counts over time as an HTML page
 ```
 
 Snapshots and reports are stored per cluster context:
@@ -31,10 +32,11 @@ Snapshots and reports are stored per cluster context:
 └── minikube/
     ├── snap-minikube-20261130-221500.json
     ├── snap-minikube-20261130-221500.md
-    └── report-minikube-20261201-090012.html
+    ├── report-minikube-20261201-090012.html
+    └── timeline-minikube-20261224-101500.html
 ```
 
-Override the root with `$KUBEDIFF_HOME`.
+Override the root with `$KUBEDIFF_HOME`; set `$KUBEDIFF_OPEN=1` to open HTML output in the browser by default.
 
 ## More
 

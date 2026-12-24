@@ -51,15 +51,17 @@ warning at the top of the report.
 
 ## Report formats
 
-| Flag    | Output                                      |
-| ------- | ------------------------------------------- |
-| (none)  | colored terminal output via tabwriter       |
-| `-md`   | Markdown on stdout (wikis, incident logs)   |
-| `-html` | self-contained HTML file in the context dir |
+| Flag          | Output                                      |
+| ------------- | ------------------------------------------- |
+| (none)        | colored terminal output via tabwriter       |
+| `-md`         | Markdown on stdout (wikis, incident logs)   |
+| `-html`       | self-contained HTML file in the context dir |
+| `-html -open` | same, plus opened in the browser            |
 
 The HTML report mirrors the terminal structure: one card per kind, green
 `+` / red `-` / blue `~` rows, and `<details>` blocks with dot-joined
-field changes. No JavaScript, no external resources.
+field changes. No JavaScript, no external resources. `timeline -html`
+renders the object-count matrix with the same page shell.
 
 ## Exit code
 
