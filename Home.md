@@ -40,16 +40,17 @@ Override the root with `$KUBEDIFF_HOME`; set `$KUBEDIFF_OPEN=1` to open HTML out
 
 ## How it works
 
+```mermaid
 flowchart LR
-API["kube-apiserver<br/>get / list only"]
+    API["kube-apiserver<br/>get / list only"]
 
     subgraph SNAP["kubediff snapshot"]
         COL["collect<br/>dynamic client"] --> NRM["normalize<br/>strip volatile fields"]
     end
 
-    subgraph STORE["~/kubetools/kubediff/&lt;context&gt;/"]
-        JSON[("snap-*.json")]
-        MD["snap-*.md"]
+    subgraph STORE["~/kubetools/kubediff/context/"]
+        JSON[("snap-json")]
+        MD["snap-md"]
     end
 
     subgraph REPORT["kubediff diff / timeline"]
@@ -78,6 +79,7 @@ API["kube-apiserver<br/>get / list only"]
     classDef store fill:#0d1117,stroke:#58a6ff,color:#e6edf3;
     class API,COL,NRM,DIFF,TL,TERM,RMD,HTML node;
     class JSON,MD store;
+```
 
 The only conversation with the cluster happens in snapshot. Everything afterwards reads from the context directory — diffing and the timeline never touch the API again.
 
@@ -88,3 +90,7 @@ The only conversation with the cluster happens in snapshot. Everything afterward
 - [Safety](Safety) — read-only, local-only, no secrets
 
 Source: [github.com/mrtoadie/go-kubediff](https://github.com/mrtoadie/go-kubediff)
+
+```
+
+```
